@@ -444,7 +444,8 @@ export function getActiveThreadRoots(db: Database, channelId: string, sinceUnix:
             (SELECT MAX(r.ts) FROM messages r
               WHERE r.channel_id = m.channel_id AND (r.ts = m.ts OR r.thread_ts = m.ts)) AS stored_max_reply_ts
      FROM messages m
-     WHERE m.channel_id = ? AND m.reply_count > 0 AND m.thread_ts IS NULL
+     WHERE m.channel_id = ? AND m.reply_count > 0
+       AND (m.thread_ts IS NULL OR m.thread_ts = m.ts)
        AND m.deleted_at IS NULL
        AND (m.created_at >= ? OR CAST(m.ts AS REAL) >= ?)`,
   ).all(channelId, sinceUnix, sinceUnix);
@@ -457,7 +458,8 @@ export function getAllThreadRoots(db: Database, channelId: string): ThreadRoot[]
             (SELECT MAX(r.ts) FROM messages r
               WHERE r.channel_id = m.channel_id AND (r.ts = m.ts OR r.thread_ts = m.ts)) AS stored_max_reply_ts
      FROM messages m
-     WHERE m.channel_id = ? AND m.reply_count > 0 AND m.thread_ts IS NULL`,
+     WHERE m.channel_id = ? AND m.reply_count > 0
+       AND (m.thread_ts IS NULL OR m.thread_ts = m.ts)`,
   ).all(channelId);
 }
 

@@ -149,7 +149,11 @@ async function syncChannel(
     msgCount++;
     seenTs?.add(msg.ts);
 
-    if (!msg.thread_ts && msg.reply_count && msg.reply_count > 0) newThreadRoots.add(msg.ts);
+    // A thread's parent message carries thread_ts === ts (NOT null) in conversations.history,
+    // so treat both "no thread_ts" and "thread_ts === ts" as roots. reply_count > 0 means it has replies.
+    if ((!msg.thread_ts || msg.thread_ts === msg.ts) && msg.reply_count && msg.reply_count > 0) {
+      newThreadRoots.add(msg.ts);
+    }
     if (!newestSeen || msg.ts > newestSeen) newestSeen = msg.ts;
   }
 
